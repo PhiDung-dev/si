@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC Retail — Bảng giám sát tích hợp</title>
+<script src="/chart.umd.min.js"></script>
+<style>
+:root{
+  --paper:#F2F4F1;--panel:#fff;--ink:#16211C;--soft:#4A5A52;--rule:#C9D2CC;
+  --pine:#1F5E4A;--pine-lite:#E4EFE9;--brick:#B3341F;--brick-lite:#F7E6E2;
+  --amber:#A8730B;--amber-lite:#F9EEDA;--term:#0F1A16;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+header{background:var(--panel);border-bottom:1px solid var(--rule);padding:16px 0}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+h1{font-size:21px;margin:0;letter-spacing:-.01em}
+header p{margin:3px 0 0;color:var(--soft);font-size:13.5px}
+h2{font-size:15px;margin:26px 0 10px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:5px;padding:13px 15px;transition:all .2s ease}
+.card .n{font-size:11.5px;font-family:var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.card .v{font-size:22px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.up{background:var(--pine)} .down{background:var(--brick)} .unk{background:#B8C4BC}
+.v.up-t{color:var(--pine)} .v.down-t{color:var(--brick)}
+
+.card.dlq-alert{background:var(--brick-lite);border:1.5px solid var(--brick)}
+.card.dlq-alert .n{color:var(--brick);font-weight:600}
+.btn-dlq-detail{
+  margin-top:8px;font-size:12px;padding:4px 10px;
+  background:var(--brick);border:1px solid var(--brick);color:#fff;border-radius:4px
+}
+.btn-dlq-detail:hover{background:#8E2716}
+
+.dlq-detail-box{
+  display:none;margin-top:10px;background:var(--panel);
+  border:1.5px solid var(--brick);border-radius:5px;padding:12px 15px
+}
+.dlq-detail-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;font-weight:600;color:var(--brick);margin-bottom:8px
+}
+.dlq-detail-box pre{margin:0;max-height:240px;overflow-y:auto}
+
+.chart-card{
+  margin-top:12px;background:var(--panel);border:1px solid var(--rule);
+  border-radius:5px;padding:14px 16px
+}
+.chart-title{
+  font-size:12.5px;font-family:var(--mono);color:var(--soft);
+  text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px
+}
+.chart-wrap{position:relative;height:210px;max-width:540px}
+
+.ai-box{
+  background:var(--panel);border:1px solid var(--rule);
+  border-radius:5px;padding:14px 16px
+}
+.ai-samples{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:12.5px;color:var(--soft)}
+.ai-samples button{padding:3px 9px;font-size:12px}
+.ai-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:680px){.ai-split{grid-template-columns:1fr}}
+.ai-col label{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;font-family:var(--mono);color:var(--soft);
+  text-transform:uppercase;margin-bottom:6px
+}
+.ai-col textarea, .ai-col pre{
+  width:100%;height:190px;margin:0;padding:12px;border-radius:5px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.55
+}
+.ai-col textarea{
+  border:1px solid var(--rule);background:#FAFBF9;color:var(--ink);resize:vertical
+}
+.ai-col textarea:focus{outline:none;border-color:var(--pine)}
+.ai-col pre{overflow-y:auto}
+.ai-bar{
+  margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap
+}
+.ai-meta{font-family:var(--mono);font-size:12.5px;color:var(--soft)}
+.badge{
+  display:inline-block;padding:2px 7px;border-radius:4px;font-weight:600;font-size:12px
+}
+.badge.ok{background:var(--pine-lite);color:var(--pine)}
+.badge.err{background:var(--brick-lite);color:var(--brick)}
+
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:500;padding:9px 16px;border:1px solid var(--pine);
+       background:var(--pine);color:#fff;border-radius:4px;cursor:pointer}
+button:hover{background:#17493A}
+button.alt{background:none;color:var(--pine)}
+button.alt:hover{background:var(--pine-lite)}
+button:disabled{opacity:.5;cursor:wait}
+pre{background:var(--term);color:#D6E4DC;font-family:var(--mono);font-size:12.5px;line-height:1.6;
+    padding:13px 15px;border-radius:5px;overflow-x:auto;margin:10px 0 0;white-space:pre-wrap;min-height:70px}
+footer{color:var(--soft);font-size:12.5px;margin:30px 0 40px}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1>ABC Retail — Bảng giám sát tích hợp</h1>
+  <p>Trạng thái hệ thống và chạy thử kịch bản · tự cập nhật mỗi 5 giây</p>
+</div></header>
+
+<div class="wrap">
+
+  <h2>Trạng thái bốn hệ thống</h2>
+  <div class="grid" id="systems">
+    <div class="card"><div class="n">đang tải</div><div class="v">—</div></div>
+  </div>
+
+  <h2>Chỉ số</h2>
+  <div class="grid" id="metrics"></div>
+
+  <div id="dlqDetailBox" class="dlq-detail-box">
+    <div class="dlq-detail-head">
+      <span>Chi tiết hàng đợi lỗi (Dead Letter Queue)</span>
+      <button type="button" class="alt" style="padding:2px 8px;font-size:12px" onclick="toggleDlqDetail(false)">Đóng</button>
+    </div>
+    <pre id="dlqDetailContent">Đang tải thông tin...</pre>
+  </div>
+
+  <h2>Chạy thử kịch bản</h2>
+  <div class="btns">
+    <button data-s="stock">Tra tồn kho</button>
+    <button data-s="order">Đặt một đơn hàng</button>
+    <button data-s="ratelimit" class="alt">Bắn 30 request · kiểm tra 429</button>
+    <button onclick="replayDlq()" style="background:#d97706; color:#fff; padding:8px 14px; border:none; border-radius:6px; cursor:pointer;">
+      Replay DLQ (Xử lý lại đơn lỗi)
+    </button>
+  </div>
+  <pre id="out">Bấm một nút để chạy kịch bản.</pre>
+
+  <div class="chart-card">
+    <div class="chart-title">Biểu đồ mã trạng thái (Bắn 30 request)</div>
+    <div class="chart-wrap">
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+
+  <h2>Chuyển đổi dữ liệu POS cũ bằng AI (Canonical Mapping)</h2>
+  <div class="ai-box">
+    <div class="ai-samples">
+      <span>Mẫu nhanh:</span>
+      <button type="button" class="alt" onclick="fillAiSample(0)">Mẫu 1 (Giá chuỗi)</button>
+      <button type="button" class="alt" onclick="fillAiSample(1)">Mẫu 2 (Thiếu trường · 422)</button>
+      <button type="button" class="alt" onclick="fillAiSample(2)">Mẫu 3 (Tiếng Anh)</button>
+    </div>
+
+    <div class="ai-split">
+      <div class="ai-col">
+        <label for="aiInput"><span>JSON POS cũ (Đầu vào)</span></label>
+        <textarea id="aiInput" spellcheck="false">{ "MA_SP": "SKU789", "SOLUONG": "2", "GIABAN": "1.250.000" }</textarea>
+      </div>
+      <div class="ai-col">
+        <label>
+          <span>Canonical Data Model (Kết quả)</span>
+          <span id="aiStatusBadge"></span>
+        </label>
+        <pre id="aiOutput">Dán JSON bên trái và bấm "Chuyển đổi AI".</pre>
+      </div>
+    </div>
+
+    <div class="ai-bar">
+      <button type="button" id="btnAiMap" onclick="runAiMapping()">Chuyển đổi AI</button>
+      <span class="ai-meta" id="aiTime">Thời gian xử lý: —</span>
+    </div>
+  </div>
+
+  <footer>Gateway <code>:8000</code> · RabbitMQ <code>:15672</code> · Dashboard <code>:3000</code></footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let latestSummary = null;
+let isDlqDetailOpen = false;
+
+// --- 1. BIỂU ĐỒ CHART.JS ---
+let statusChart = null;
+if (typeof Chart !== 'undefined') {
+  statusChart = new Chart($('#statusChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['200 OK', '429 Too Many Requests'],
+      datasets: [{
+        label: 'Số lượng request',
+        data: [0, 0],
+        backgroundColor: ['#1F5E4A', '#B3341F'],
+        borderRadius: 4,
+        barThickness: 56
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          beginAtZero: true,
+          suggestedMax: 30,
+          ticks: { stepSize: 5 }
+        }
+      }
+    }
+  });
+}
+
+function updateChartFromRateLimit(data) {
+  if (!statusChart) return;
+  const codes = data?.result?.codes || [];
+  const c200 = codes.filter(c => c === 200).length;
+  const c429 = typeof data?.result?.so429 === 'number'
+    ? data.result.so429
+    : codes.filter(c => c === 429).length;
+
+  statusChart.data.datasets[0].data = [c200, c429];
+  statusChart.update();
+}
+
+// --- 2. THẺ CHỈ SỐ & Ô CẢNH BÁO DLQ ---
+function card(name, value, state){
+  const cls = state === 'UP' ? 'up' : state === 'DOWN' ? 'down' : 'unk';
+  const tcl = state === 'UP' ? 'up-t' : state === 'DOWN' ? 'down-t' : '';
+  return `<div class="card"><div class="n">${name}</div>
+          <div class="v ${tcl}"><span class="dot ${cls}"></span>${value}</div></div>`;
+}
+
+function dlqCard(dlq){
+  const count = Number(dlq ?? 0);
+  const hasError = count > 0;
+  const cls = hasError ? 'down' : 'up';
+  const tcl = hasError ? 'down-t' : '';
+  const alertCls = hasError ? 'dlq-alert' : '';
+  const detailBtn = hasError
+    ? `<button type="button" class="btn-dlq-detail" onclick="toggleDlqDetail()">Xem chi tiết</button>`
+    : '';
+
+  return `<div class="card ${alertCls}">
+            <div class="n">Hàng đợi lỗi (DLQ)</div>
+            <div class="v ${tcl}"><span class="dot ${cls}"></span>${dlq ?? '—'}</div>
+            ${detailBtn}
+          </div>`;
+}
+
+function toggleDlqDetail(forceState) {
+  const box = $('#dlqDetailBox');
+  isDlqDetailOpen = typeof forceState === 'boolean' ? forceState : !isDlqDetailOpen;
+  box.style.display = isDlqDetailOpen ? 'block' : 'none';
+
+  if (isDlqDetailOpen) {
+    loadDlqMessages();
+  }
+}
+
+function loadDlqMessages() {
+  const contentEl = $('#dlqDetailContent');
+  const dlqCount = latestSummary?.dlqDepth ?? 0;
+
+  const detailData = latestSummary?.dlqMessages
+    || latestSummary?.dlqItems
+    || latestSummary?.dlq
+    || {
+      trangThai: 'Có tin nhắn lỗi đang chờ xử lý trong Dead Letter Queue',
+      soLuongLoi: dlqCount,
+      goiY: 'Bấm "Replay DLQ (Xử lý lại đơn lỗi)" để đẩy lại hàng đợi hoặc kiểm tra tại RabbitMQ http://localhost:15672',
+      duLieuSummary: latestSummary
+    };
+
+  contentEl.textContent = JSON.stringify(detailData, null, 2);
+}
+
+async function refresh(){
+  try{
+    const r = await fetch('/api/summary');
+    const d = await r.json();
+    latestSummary = d;
+    if(d.error){ $('#systems').innerHTML = card('Integration Service','DOWN','DOWN'); return; }
+
+    $('#systems').innerHTML = Object.entries(d.legacySystems || {})
+      .map(([k,v]) => card(k.toUpperCase(), v, v)).join('');
+
+    const dlq = d.dlqDepth;
+    $('#metrics').innerHTML =
+      card('Tổng đơn hàng', d.orders?.total ?? 0, '') +
+      card('Đang xử lý', d.orders?.processing ?? 0, '') +
+      dlqCard(dlq);
+
+    if (Number(dlq ?? 0) <= 0 && isDlqDetailOpen) {
+      toggleDlqDetail(false);
+    }
+  }catch(e){
+    $('#systems').innerHTML = card('Dashboard', 'mất kết nối', 'DOWN');
+  }
+}
+
+document.querySelectorAll('button[data-s]').forEach(b => {
+  b.addEventListener('click', async () => {
+    const all = document.querySelectorAll('button[data-s]');
+    all.forEach(x => x.disabled = true);
+    $('#out').textContent = 'Đang chạy...';
+    try{
+      const r = await fetch('/api/run/' + b.dataset.s, { method:'POST' });
+      const data = await r.json();
+      $('#out').textContent = JSON.stringify(data, null, 2);
+
+      if (b.dataset.s === 'ratelimit') {
+        updateChartFromRateLimit(data);
+      }
+    }catch(e){
+      $('#out').textContent = 'Lỗi: ' + e.message;
+    }
+    all.forEach(x => x.disabled = false);
+    refresh();
+  });
+});
+
+refresh();
+setInterval(refresh, 5000);
+
+async function replayDlq() {
+  try {
+    const res = await fetch('/api/dlq/replay', { method: 'POST' });
+    const data = await res.json();
+    alert(data.message || JSON.stringify(data));
+    refresh();
+  } catch (err) {
+    alert('Lỗi gọi Replay DLQ: ' + err.message);
+  }
+}
+
+// --- 3. Ô CHUYỂN ĐỔI DỮ LIỆU BẰNG AI ---
+const POS_SAMPLES = [
+  { MA_SP: 'SKU789', SOLUONG: '2', GIABAN: '1.250.000' },
+  { MaSP: 'SKU321', So_Luong: 1 },
+  { item_code: 'SKU456', qty: 3, price_vnd: 890000 }
+];
+
+function fillAiSample(idx) {
+  $('#aiInput').value = JSON.stringify(POS_SAMPLES[idx], null, 2);
+}
+
+async function runAiMapping() {
+  const btn = $('#btnAiMap');
+  const outEl = $('#aiOutput');
+  const timeEl = $('#aiTime');
+  const badgeEl = $('#aiStatusBadge');
+
+  let payload;
+  try {
+    payload = JSON.parse($('#aiInput').value);
+  } catch (e) {
+    badgeEl.innerHTML = `<span class="badge err">JSON lỗi cú pháp</span>`;
+    outEl.textContent = 'JSON đầu vào không hợp lệ: ' + e.message;
+    timeEl.textContent = 'Thời gian xử lý: 0 ms';
+    return;
+  }
+
+  btn.disabled = true;
+  badgeEl.innerHTML = '';
+  outEl.textContent = 'Đang gửi sang AI xử lý...';
+  timeEl.textContent = 'Đang đo thời gian...';
+
+  const t0 = performance.now();
+  try {
+    const res = await fetch('/api/ai/mapping', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const elapsedMs = Math.round(performance.now() - t0);
+    const data = await res.json();
+
+    badgeEl.innerHTML = res.ok
+      ? `<span class="badge ok">HTTP ${res.status} OK</span>`
+      : `<span class="badge err">HTTP ${res.status}</span>`;
+    outEl.textContent = JSON.stringify(data, null, 2);
+    timeEl.textContent = `Thời gian xử lý: ${elapsedMs} ms (${(elapsedMs / 1000).toFixed(2)}s)`;
+  } catch (err) {
+    const elapsedMs = Math.round(performance.now() - t0);
+    badgeEl.innerHTML = `<span class="badge err">Lỗi kết nối</span>`;
+    outEl.textContent = 'Lỗi: ' + err.message;
+    timeEl.textContent = `Thời gian xử lý: ${elapsedMs} ms`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
