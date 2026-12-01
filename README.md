@@ -1,12 +1,13 @@
 # Nhom XX - SE445 - Tich hop he thong ABC Retail
 ## Thanh vien
-- Nguyen Phi Dung - 29211120245 - San pham, file CS04
-- Nguyen Dang Huu - 29211280386 - RabbitMQ, DLQ, idempotency, file CS01
-- Tran Cong Hau - 29211280386 - RabbitMQ, DLQ, idempotency
-- Nguyen Tuan Anh - 29211124614 - Dashboard, AI mapper, file CS02
-- Le Dinh Viet - 27211xxxxx - Kong, tai lieu, video, file CS02
-- Pham Hoang Thien Bao
-- Cai Van Khang
+- Nguyen Phi Dung - 29211120245 - demo kich ban 2, San pham, file CS04
+- Nguyen Dang Huu - 29211280386 - demo kich ban 1, file CS01
+- Tran Cong Hau - 29211280386 - demo kich ban 1, file CS01
+- Nguyen Tuan Anh - 29211124614 - demo kich ban 4 AI mapper, file CS02
+- Le Dinh Viet - 29211158034 - demo kich ban 3, file CS02
+- Pham Hoang Thien Bao - file CS03
+- Cai Van Khang - file CS03
+
 ## Chay du an
 1. Cai Docker Desktop, mo len, doi den khi bieu tuong het nhap nhay
 2. cd source
